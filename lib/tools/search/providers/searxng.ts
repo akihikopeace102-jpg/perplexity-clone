@@ -45,24 +45,40 @@ export class SearXNGSearchProvider extends BaseSearchProvider {
       const response = await fetch(url.toString(), {
         method: 'GET',
         headers: {
-          Accept: 'application/json'
+          Accept: 'application/json',
+          'User-Agent': 'Morphic/1.0 (+https://github.com/miurla/morphic)'
         }
       })
 
       if (!response.ok) {
-        const errorText = await response.text()
-        console.error(`SearXNG API error (${response.status}):`, errorText)
-        throw this.createHttpError(response, 'SearXNG')
+        const errorText = await response.text().catch(() => '')
+        console.error(`SearXNG API error (${response.status}):`, errorText.slice(0, 200))
+        // Return empty results instead of throwing to avoid tool-call loops.
+        return { results: [], query, images: [], number_of_results: 0 }
       }
 
-      const data: SearXNGResponse = await response.json()
+      const contentType = response.headers.get('content-type') || ''
+      const raw = await response.text()
+      if (!contentType.includes('application/json')) {
+        console.error('SearXNG non-JSON response:', contentType, raw.slice(0, 120))
+        return { results: [], query, images: [], number_of_results: 0 }
+      }
 
+      let data: SearXNGResponse
+      try {
+        data = JSON.parse(raw) as SearXNGResponse
+      } catch (e) {
+        console.error('SearXNG JSON parse error:', (e as Error).message, raw.slice(0, 120))
+        return { results: [], query, images: [], number_of_results: 0 }
+      }
+
+      const results = Array.isArray((data as any).results) ? data.results : []
       // Separate general results and image results, and limit to maxResults
-      const generalResults = data.results
-        .filter(result => !result.img_src)
+      const generalResults = results
+        .filter((result: any) => !result.img_src)
         .slice(0, maxResults)
-      const imageResults = data.results
-        .filter(result => result.img_src)
+      const imageResults = results
+        .filter((result: any) => result.img_src)
         .slice(0, maxResults)
 
       // Format the results to match the expected SearchResults structure
@@ -86,7 +102,8 @@ export class SearXNGSearchProvider extends BaseSearchProvider {
       }
     } catch (error) {
       console.error('SearXNG API error:', error)
-      throw error
+      // Return empty results so the model can continue instead of looping.
+      return { results: [], query, images: [], number_of_results: 0 }
     }
   }
 }

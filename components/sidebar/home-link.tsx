@@ -19,6 +19,12 @@ function handleHomeClick(event: MouseEvent<HTMLAnchorElement>) {
     return
   }
 
+  // When already on home, let the mounted chat panel reset state in-place.
+  // On /search/* routes a real navigation is safer than custom reset logic.
+  if (window.location.pathname !== '/') {
+    return
+  }
+
   const handled = !window.dispatchEvent(
     new CustomEvent(SHORTCUT_EVENTS.newChat, { cancelable: true })
   )

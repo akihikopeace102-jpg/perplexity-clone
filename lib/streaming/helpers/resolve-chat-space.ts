@@ -25,6 +25,13 @@ export async function resolveChatSpace({
   requestedColor?: unknown
   chatSpaceId?: string | null
 }): Promise<ResolvedChatSpace> {
+  const dbConfigured = Boolean(
+    process.env.DATABASE_URL?.trim() || process.env.DATABASE_RESTRICTED_URL?.trim()
+  )
+  if (!dbConfigured) {
+    return { spaceId: null, space: null }
+  }
+
   if (!isNewChat) {
     if (chatSpaceId) {
       const space = await dbActions.getSpaceById(userId, chatSpaceId)

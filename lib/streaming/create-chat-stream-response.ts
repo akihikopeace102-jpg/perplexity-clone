@@ -104,7 +104,10 @@ export async function createChatStreamResponse(
 
   // Skip loading chat for new chats optimization
   let initialChat = null
-  if (!isNewChat) {
+  const dbConfigured = Boolean(
+    process.env.DATABASE_URL?.trim() || process.env.DATABASE_RESTRICTED_URL?.trim()
+  )
+  if (!isNewChat && dbConfigured) {
     try {
       const loadChatStart = performance.now()
       initialChat = await loadChat(chatId, userId)
@@ -126,7 +129,7 @@ export async function createChatStreamResponse(
       })
     }
   } else {
-    perfLog('loadChat skipped for new chat')
+    perfLog('loadChat skipped for new chat or no-db mode')
   }
 
   let chatSpace: ResolvedChatSpace = { spaceId: null, space: null }
