@@ -23,6 +23,9 @@ importers:
       '@ai-sdk/openai-compatible':
         specifier: ^3.0.77
         version: 3.0.109(zod@4.6.7)
+      '@ai-sdk/provider-utils':
+        specifier: ^5.0.96
+        version: 5.0.96(zod@4.6.7)
       '@ai-sdk/react':
         specifier: ^4.0.156
         version: 4.0.211(react@19.3.1)(zod@4.6.7)
