@@ -932,9 +932,11 @@ export function ChatPanel({
                 onAdaptiveAuthRequired={onAdaptiveModeAuthRequired}
               />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 shrink-0 items-center gap-2">
               {!isCloudDeployment && modelSelectorData && (
-                <ModelSelectorClient data={modelSelectorData} />
+                <div className="min-w-0 max-w-[10rem] sm:max-w-[13rem]">
+                  <ModelSelectorClient data={modelSelectorData} />
+                </div>
               )}
               {messages.length > 0 && (
                 <Button
@@ -953,7 +955,7 @@ export function ChatPanel({
                 size={'icon'}
                 className={cn(
                   isLoading && 'animate-pulse',
-                  'size-8 md:size-10 rounded-full'
+                  'size-9 md:size-10 shrink-0 rounded-full shadow-md'
                 )}
                 disabled={
                   disabled ||

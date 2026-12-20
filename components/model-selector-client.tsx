@@ -33,6 +33,28 @@ function modelKey(model: Model): string {
   return `${model.providerId}:${model.id}`
 }
 
+function friendlyModelName(model: Model): string {
+  // Prefer a cleaned-up display name; fall back to model id.
+  let name = (model.name || model.id || '').trim()
+  // Remove provider prefix like "Google: "
+  name = name.replace(/^[^:]+:\s*/, '')
+  // Remove "(free)" / "[free]" markers
+  name = name.replace(/\s*[\(\[]free[\)\]]\s*/ig, '').trim()
+  // If still long/ugly (raw id), make it nicer
+  if (!name || name.includes('/')) {
+    name = (model.id || '').split('/').pop() || model.id
+    name = name.replace(/:free$/i, '').replace(/[-_]/g, ' ')
+  }
+  // Compact common noise
+  name = name.replace(/\s+/g, ' ').trim()
+  // Keep it short: if very long, trim to a readable chunk
+  if (name.length > 28) {
+    const cut = name.split(/\s+(?:Instruct|Preview|Thinking|Latest|\bit\b)/i)[0].trim()
+    name = (cut && cut.length >= 6 ? cut : name).slice(0, 28).trim()
+  }
+  return name || model.id
+}
+
 const PROVIDER_LOGO_BY_ID: Record<string, string> = {
   openai: '/providers/logos/openai.svg',
   anthropic: '/providers/logos/anthropic.svg',
@@ -123,15 +145,16 @@ export function ModelSelectorClient({ data }: ModelSelectorClientProps) {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="h-auto gap-1 rounded-full border-none bg-muted px-3 py-2 text-sm shadow-none transition-[background-color,color,box-shadow,transform]"
+          className="h-auto min-w-0 max-w-[11rem] gap-1 rounded-full border-none bg-muted px-2.5 py-2 text-sm shadow-none transition-[background-color,color,box-shadow,transform] sm:max-w-[13rem] sm:px-3"
+          title={selectedModel.name}
         >
           <ProviderLogo providerId={selectedModel.providerId} />
-          <span className="truncate max-w-40 text-xs font-medium">
-            {selectedModel.name}
+          <span className="truncate text-xs font-medium">
+            {friendlyModelName(selectedModel)}
           </span>
           <ChevronDown
             className={cn(
-              'ml-0.5 h-3 w-3 opacity-50 transition-transform duration-[160ms] ease-[var(--motion-ease-out)]',
+              'ml-0.5 h-3 w-3 shrink-0 opacity-50 transition-transform duration-[160ms] ease-[var(--motion-ease-out)]',
               open && 'rotate-180'
             )}
           />
@@ -177,7 +200,7 @@ export function ModelSelectorClient({ data }: ModelSelectorClientProps) {
                         )}
                       />
                       <ProviderLogo providerId={model.providerId} />
-                      <span className="truncate">{model.name}</span>
+                      <span className="truncate" title={model.name}>{friendlyModelName(model)}</span>
                     </CommandItem>
                   )
                 })}

@@ -66,17 +66,17 @@ export function AnimatedLogo({
       >
         <ellipse
           cx="102"
-          cy="128"
-          rx="18"
-          ry="18"
+          cy="126"
+          rx="11"
+          ry="22"
           fill="white"
           className={cn(!animate && isBlinking && 'animate-blink')}
         ></ellipse>
         <ellipse
           cx="154"
-          cy="128"
-          rx="18"
-          ry="18"
+          cy="126"
+          rx="11"
+          ry="22"
           fill="white"
           className={cn(!animate && isBlinking && 'animate-blink')}
         ></ellipse>
