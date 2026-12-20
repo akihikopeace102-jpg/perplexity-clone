@@ -18,9 +18,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json<ChatPageResponse>(result)
   } catch (error) {
     console.error('API route error fetching chats:', error)
-    return NextResponse.json<ChatPageResponse>(
-      { chats: [], nextOffset: null },
-      { status: 500 }
-    )
+    // No-DB/stateless mode: return empty list instead of hard error.
+    return NextResponse.json<ChatPageResponse>({ chats: [], nextOffset: null })
   }
 }
