@@ -31,6 +31,15 @@ const getHostname = (url: string): string => {
   }
 }
 
+const isSafeUrl = (url: string): boolean => {
+  try {
+    const p = new URL(url).protocol
+    return p === 'http:' || p === 'https:'
+  } catch {
+    return false
+  }
+}
+
 export const CitationLink = memo(function CitationLink({
   href,
   children,
@@ -48,11 +57,14 @@ export const CitationLink = memo(function CitationLink({
     className
   )
 
+  const safeHref = isSafeUrl(href) ? href : '#'
+
   // If no citation data, render as simple link
   if (!citationData) {
+    if (!isSafeUrl(href)) return <span className={className}>{children}</span>
     return (
       <a
-        href={href}
+        href={safeHref}
         target="_blank"
         rel="noopener noreferrer"
         className={linkClasses}
@@ -68,7 +80,7 @@ export const CitationLink = memo(function CitationLink({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <a
-            href={href}
+            href={safeHref}
             target="_blank"
             rel="noopener noreferrer"
             className={linkClasses}
@@ -87,7 +99,7 @@ export const CitationLink = memo(function CitationLink({
         >
           {citationData ? (
             <Link
-              href={citationData.url}
+              href={isSafeUrl(citationData.url) ? citationData.url : "#"}
               target="_blank"
               rel="noopener noreferrer"
               className="block p-3 hover:bg-accent/50 transition-colors"
@@ -124,7 +136,7 @@ export const CitationLink = memo(function CitationLink({
   // For non-numbered citations, render as regular link
   return (
     <a
-      href={href}
+      href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
       className={linkClasses}

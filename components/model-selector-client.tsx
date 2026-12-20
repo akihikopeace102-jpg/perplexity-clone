@@ -34,27 +34,31 @@ function modelKey(model: Model): string {
 }
 
 function friendlyModelName(model: Model): string {
-  // Prefer a cleaned-up display name; fall back to model id.
   let name = (model.name || model.id || '').trim()
-  // Remove provider prefix like "Google: "
-  name = name.replace(/^[^:]+:\s*/, '')
-  // Remove "(free)" / "[free]" markers
-  name = name.replace(/\s*[\(\[]free[\)\]]\s*/ig, '').trim()
-  // If still long/ugly (raw id), make it nicer
-  if (!name || name.includes('/')) {
-    name = (model.id || '').split('/').pop() || model.id
+  const rawId = (model.id || '').trim()
+
+  // If we got a raw OpenRouter-style id (provider/model:tag), prettify it.
+  if (name === rawId || name.includes('/')) {
+    name = rawId.split('/').pop() || rawId
     name = name.replace(/:free$/i, '').replace(/[-_]/g, ' ')
+    name = name.replace(/\b(a\d+b)\b/gi, m => m.toUpperCase()) // a4b -> A4B
+    name = name.replace(/\s+/g, ' ').trim()
+    // Title-case-ish common tokens
+    name = name.replace(/\b\w/g, c => c.toUpperCase()).replace(/\bGlm\b/g,'GLM').replace(/\bGpt\b/g,'GPT').replace(/\bVl\b/g,'VL')
+    return name || rawId
   }
-  // Clean common suffix noise
-  name = name.replace(/\b(it|chat)\b$/i, '').trim()
-  // Compact common noise
+
+  // Remove provider prefix like "Google: " (only when followed by space)
+  name = name.replace(/^[^:]+:\s+/, '')
+  // Remove "(free)" / "[free]" markers and :free suffix
+  name = name.replace(/\s*[\(\[]free[\)\]]\s*/ig, '').replace(/:free$/i,'').trim()
   name = name.replace(/\s+/g, ' ').trim()
-  // Keep it short: if very long, trim to a readable chunk
+  // Keep short if very long
   if (name.length > 28) {
     const cut = name.split(/\s+(?:Instruct|Preview|Thinking|Latest|\bit\b)/i)[0].trim()
     name = (cut && cut.length >= 6 ? cut : name).slice(0, 28).trim()
   }
-  return name || model.id
+  return name || rawId || model.name
 }
 
 const PROVIDER_LOGO_BY_ID: Record<string, string> = {

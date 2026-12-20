@@ -2,7 +2,8 @@ import { withBotId } from 'botid/next/config'
 
 // BotID needs Vercel's OIDC token, so it only runs on Vercel. VERCEL is set
 // at build time there; env inlines the result into the client bundle too.
-const botIdEnabled = process.env.VERCEL === '1'
+// Allow explicit opt-out for public demo deployments.
+const botIdEnabled = process.env.VERCEL === '1' && process.env.DISABLE_BOTID !== 'true'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
