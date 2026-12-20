@@ -45,6 +45,8 @@ function friendlyModelName(model: Model): string {
     name = (model.id || '').split('/').pop() || model.id
     name = name.replace(/:free$/i, '').replace(/[-_]/g, ' ')
   }
+  // Clean common suffix noise
+  name = name.replace(/\b(it|chat)\b$/i, '').trim()
   // Compact common noise
   name = name.replace(/\s+/g, ' ').trim()
   // Keep it short: if very long, trim to a readable chunk
@@ -166,7 +168,7 @@ export function ModelSelectorClient({ data }: ModelSelectorClientProps) {
           <CommandList>
             <CommandEmpty>No model found.</CommandEmpty>
             {providerEntries.map(([provider, models]) => (
-              <CommandGroup key={provider} heading={provider}>
+              <CommandGroup key={provider} heading={provider === 'openai-compatible' ? 'OpenRouter' : provider}>
                 {models.map(model => {
                   const value = modelKey(model)
                   const isSelected = selectedModelKey === value
